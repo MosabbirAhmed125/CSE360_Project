@@ -5,12 +5,12 @@ Project:
 "Parallel Computing Architecture: Multicore CPUs, GPUs, and Modern Accelerators"
 
 Reads saved CSV files from `CSE360_Project/saved_results/results/` and exports
-300 DPI PNG figures into `CSE360_Project/saved_results/figures/`:
-1. `gemm_throughput_and_runtime.png`  : GEMM GFLOP/s & mean runtime across N
-2. `poly_bandwidth_and_runtime.png`   : Polynomial effective GB/s & mean runtime
-3. `reduce_bandwidth_and_runtime.png` : Reduction effective read GB/s & mean runtime
-4. `speedup_comparison.png`           : Multi-panel speedup vs. CPU (with 1.0x line)
-5. `memory_footprint_and_vram.png`    : Multi-panel GPU peak VRAM (FP32 vs. FP16)
+both 300 DPI PNG and vector SVG figures into `CSE360_Project/saved_results/figures/`:
+1. `gemm_throughput_and_runtime.{png,svg}`  : GEMM GFLOP/s & mean runtime across N
+2. `poly_bandwidth_and_runtime.{png,svg}`   : Polynomial effective GB/s & mean runtime
+3. `reduce_bandwidth_and_runtime.{png,svg}` : Reduction effective read GB/s & mean runtime
+4. `speedup_comparison.{png,svg}`           : Multi-panel speedup vs. CPU (with 1.0x line)
+5. `memory_footprint_and_vram.{png,svg}`    : Multi-panel GPU peak VRAM (FP32 vs. FP16)
 
 The script is resilient to partial runs: if any benchmark CSV is missing or empty,
 it prints a clear status message and skips only the affected plot(s).
@@ -170,11 +170,18 @@ def should_use_log_y(series: pd.Series) -> bool:
 
 
 def save_figure(fig: plt.Figure, filename: str) -> None:
-    """Save figure at 300 DPI with tight bounding box and close it to free memory."""
-    out_path = get_figures_dir() / filename
-    fig.savefig(out_path, dpi=EXPORT_DPI, bbox_inches="tight", pad_inches=0.2)
+    """
+    Save figure as both a 300 DPI PNG and a scalable vector SVG with a tight
+    bounding box, then close it to free memory.
+    """
+    png_path = get_figures_dir() / filename
+    svg_path = png_path.with_suffix(".svg")
+
+    fig.savefig(png_path, dpi=EXPORT_DPI, bbox_inches="tight", pad_inches=0.2)
+    fig.savefig(svg_path, bbox_inches="tight", pad_inches=0.2)
     plt.close(fig)
-    print(f"[OK] Saved {out_path}")
+    print(f"[OK] Saved {png_path}")
+    print(f"[OK] Saved {svg_path}")
 
 
 def plot_two_panel_metric_and_runtime(
@@ -487,7 +494,7 @@ def main() -> None:
     ensure_dirs()
     setup_plot_style()
 
-    print("=== Generating CSE360 Benchmark Figures (300 DPI) ===")
+    print("=== Generating CSE360 Benchmark Figures (300 DPI PNG + SVG) ===")
     print(f"Results dir: {get_results_dir()}")
     print(f"Figures dir: {get_figures_dir()}\n")
 
